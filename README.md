@@ -81,3 +81,14 @@ pnpm exec playwright test
 ```
 
 For PowerShell, set `$env:NEXT_PUBLIC_API_URL='http://127.0.0.1:47115'` before building. Ports 47115 and 47116 must be free. The test starts and stops both local servers, clicks **Fetch Weather Forecast**, and checks the returned rows on the page. To reuse an installed Chromium browser, set `SMOKE_CHROMIUM_PATH` to its executable path.
+
+### Single-host public demo
+
+This optional image serves the Next.js demo and its ASP.NET forecast API from the same origin on port 8080. It requires no database, account, API key, or real customer data. The app returns generated weather examples; Swagger is not exposed in this mode.
+
+```bash
+docker build -f Dockerfile.demo -t nextasp-demo .
+docker run --rm -p 127.0.0.1:8080:8080 nextasp-demo
+```
+
+Open http://127.0.0.1:8080 and click **Fetch Weather Forecast**. The health path is `/healthz`. A hosted demo needs a GitHub-connected Docker web service with `Dockerfile.demo` and port 8080, configured to terminate/redirect HTTPS at the host ingress. The template's normal two-process development setup, with Next.js rewrites and Swagger, is unchanged.

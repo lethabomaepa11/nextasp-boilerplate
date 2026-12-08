@@ -1,0 +1,41 @@
+name: Demo container
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      SMOKE_DOCKER_DEMO: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: docker build -f Dockerfile.demo -t nextasp-demo:ci .
+      - name: Verify the built image in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          container=$(docker run -d --publish 127.0.0.1:47117:8080 nextasp-demo:ci)
+          trap 'docker logs "$container"; docker rm -f "$container"' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:47117/healthz > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:47117/healthz
+          pnpm exec playwright test
