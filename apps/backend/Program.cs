@@ -1,40 +1,52 @@
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
+var staticDemo = builder.Configuration.GetValue<bool>("NextAsp:StaticDemo");
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
 
-// CORS
-builder.Services.AddCors(options =>
+if (!staticDemo)
 {
-    options.AddPolicy("web", p =>
-        p.WithOrigins("http://localhost:3000")
-         .AllowAnyHeader()
-         .AllowAnyMethod());
-});
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+    builder.Services.AddOpenApi();
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("web", policy =>
+            policy.WithOrigins("http://localhost:3000")
+                .AllowAnyHeader()
+                .AllowAnyMethod());
+    });
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen();
+}
 
 var app = builder.Build();
 
-app.UseSwagger();
-app.UseSwaggerUI();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (staticDemo)
 {
-    app.MapOpenApi();
+    // The host terminates TLS. Keep the public demo same-origin and Swagger disabled.
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+    app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
+}
+else
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+
+    if (app.Environment.IsDevelopment())
+    {
+        app.MapOpenApi();
+    }
+
+    app.UseHttpsRedirection();
+    app.UseCors("web");
 }
 
-app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
-
-app.UseCors("web");
-
-app.MapControllers();
-
+if (staticDemo)
+{
+    app.MapGroup("/api").MapControllers();
+}
+else
+{
+    app.MapControllers();
+}
 app.Run();

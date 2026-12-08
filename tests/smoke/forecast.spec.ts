@@ -3,9 +3,17 @@ import { test, expect } from '@playwright/test';
 type Forecast = { date: string; temperatureC: number; summary: string };
 
 test('built landing page fetches real ASP.NET forecasts through the generated client', async ({ page, request }) => {
-  const spec = await request.get('http://127.0.0.1:47115/swagger/v1/swagger.json');
-  expect(spec.ok()).toBe(true);
-  expect((await spec.json()).paths['/WeatherForecast'].get).toBeDefined();
+  if (process.env.SMOKE_DOCKER_DEMO === '1') {
+    const health = await request.get('/healthz');
+    expect(health.ok()).toBe(true);
+    expect(await health.json()).toEqual({ status: 'ok' });
+    expect((await request.get('/swagger/v1/swagger.json')).status()).toBe(404);
+    expect((await request.get('/WeatherForecast')).status()).toBe(404);
+  } else {
+    const spec = await request.get('http://127.0.0.1:47115/swagger/v1/swagger.json');
+    expect(spec.ok()).toBe(true);
+    expect((await spec.json()).paths['/WeatherForecast'].get).toBeDefined();
+  }
 
   await page.goto('/');
   const returned = page.waitForResponse(r =>

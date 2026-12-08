@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/.next
+**/out
+**/bin
+**/obj
+**/test-results
+**/playwright-report
+**/.env
+**/.env.*
+**/*.pfx
+**/*.pem

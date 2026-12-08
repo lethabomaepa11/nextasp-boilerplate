@@ -1,16 +1,21 @@
 import type { NextConfig } from "next";
 
+const staticDemo = process.env.NEXTASP_STATIC_DEMO === "1";
+
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
-  async rewrites() {
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*`,
-      },
-    ];
-  },
+  ...(staticDemo
+    ? { output: "export", images: { unoptimized: true } }
+    : {
+        async rewrites() {
+          return [
+            {
+              source: "/api/:path*",
+              destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*`,
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;
