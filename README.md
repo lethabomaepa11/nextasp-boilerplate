@@ -21,16 +21,18 @@ A modern, type-safe full-stack boilerplate featuring **Next.js** for the fronten
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) (v20+)
-- [pnpm](https://pnpm.io/) (v9+)
-- [.NET SDK](https://dotnet.microsoft.com/download) (v9.0+)
+- [pnpm](https://pnpm.io/) (v10.33.2)
+- [.NET SDK](https://dotnet.microsoft.com/download) (v10.0)
 
 ### Installation
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 ```
 
 ### Development
+
+Copy `apps/web/env.example` to `apps/web/.env.local` before starting. The example matches the backend’s default HTTP launch profile and the Orval Swagger URL.
 
 Run both the backend and frontend simultaneously:
 
@@ -65,3 +67,17 @@ pnpm --filter web lint
 ## 📜 License
 
 ISC
+
+### Template smoke test
+
+From the repository root, build the .NET API and Next.js app, then run the real browser journey. In a POSIX shell:
+
+```bash
+pnpm install --frozen-lockfile
+dotnet build apps/backend/backend.csproj -c Release
+NEXT_PUBLIC_API_URL=http://127.0.0.1:47115 pnpm --filter web build
+pnpm exec playwright install chromium
+pnpm exec playwright test
+```
+
+For PowerShell, set `$env:NEXT_PUBLIC_API_URL='http://127.0.0.1:47115'` before building. Ports 47115 and 47116 must be free. The test starts and stops both local servers, clicks **Fetch Weather Forecast**, and checks the returned rows on the page. To reuse an installed Chromium browser, set `SMOKE_CHROMIUM_PATH` to its executable path.
