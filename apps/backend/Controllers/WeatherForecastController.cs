@@ -12,7 +12,9 @@ public class WeatherForecastController : ControllerBase
     ];
 
     [HttpGet(Name = "GetWeatherForecast")]
-    public IEnumerable<WeatherForecast> Get()
+    public IEnumerable<WeatherForecast> Get() => CreateSample();
+
+    internal static WeatherForecast[] CreateSample()
     {
         return Enumerable.Range(1, 5).Select(index => new WeatherForecast
         {

@@ -1,3 +1,5 @@
+using backend.Controllers;
+
 var builder = WebApplication.CreateBuilder(args);
 var staticDemo = builder.Configuration.GetValue<bool>("NextAsp:StaticDemo");
 
@@ -43,7 +45,7 @@ else
 app.UseAuthorization();
 if (staticDemo)
 {
-    app.MapGroup("/api").MapControllers();
+    app.MapGet("/api/WeatherForecast", () => WeatherForecastController.CreateSample());
 }
 else
 {
